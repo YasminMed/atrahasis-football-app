@@ -11,9 +11,19 @@ import { createClient } from '@/lib/supabase/client'
 type Player = { id: string; slug?: string; name: string; position: string; number: number; note: string; goals: number; assists: number; status: string; image: string | null }
 type Match = { id: string; opponent: string; played_at: string; home_score: number; away_score: number; result: 'Win' | 'Draw' | 'Loss'; competition: string }
 
+const talebPhoto = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-11-28%20at%204.27.08%20PM-H8qOqKfgarsATe7cvQOEXNj5MlkdNj.jpeg'
+const aramPhoto = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/aram-HovRu8QAQL2AhRjAxltBqvSjM09Ueu.jpeg'
+const rosterNames = new Set(['taleb', 'martin', 'maron', 'dara', 'ibrahim nawzad', 'saif', 'mostafa', 'ahmed', 'ahmad', 'aram'])
 const fallbackPlayers: Player[] = [
-  { id: 'taleb', name: 'Taleb', position: 'CAM', number: 10, note: 'The architect', goals: 8, assists: 5, status: 'Active', image: '/players/taleb.png' },
-  { id: 'ahmed-al-jboury', name: 'Ahmed Al-Jboury', position: 'GK', number: 1, note: 'Safe hands', goals: 0, assists: 0, status: 'Active', image: '/players/ahmed-al-jboury.png' },
+  { id: 'taleb', name: 'Taleb', slug: 'taleb', position: 'CAM', number: 10, note: 'The architect', goals: 8, assists: 5, status: 'Active', image: talebPhoto },
+  { id: 'martin', name: 'Martin', slug: 'martin', position: 'CB', number: 2, note: 'Commanding', goals: 0, assists: 1, status: 'Active', image: '/players/martin.png' },
+  { id: 'maron', name: 'Maron', slug: 'maron', position: 'CB', number: 3, note: 'Last line', goals: 1, assists: 1, status: 'Active', image: '/players/maron.png' },
+  { id: 'dara', name: 'Dara', slug: 'dara', position: 'CB', number: 4, note: 'The anchor', goals: 1, assists: 0, status: 'Active', image: '/players/dara.png' },
+  { id: 'ibrahim-nawzad', name: 'Ibrahim Nawzad', slug: 'ibrahim-nawzad', position: 'CM', number: 5, note: 'Box to box', goals: 3, assists: 3, status: 'Active', image: '/players/ibrahim-nawzad.png' },
+  { id: 'saif', name: 'Saif', slug: 'saif', position: 'CM', number: 7, note: 'Engine room', goals: 4, assists: 7, status: 'Active', image: '/players/saif.png' },
+  { id: 'mostafa', name: 'Mostafa', slug: 'mostafa', position: 'CM', number: 8, note: 'Creative force', goals: 5, assists: 4, status: 'Active', image: '/players/mostafa.png' },
+  { id: 'ahmad', name: 'Ahmad', slug: 'ahmad', position: 'ST', number: 9, note: 'The finisher', goals: 11, assists: 2, status: 'Active', image: '/players/ahmed.png' },
+  { id: 'aram', name: 'Aram', slug: 'aram', position: 'GK', number: 1, note: 'Goalkeeper', goals: 0, assists: 0, status: 'Active', image: aramPhoto },
 ]
 
 export default function Home() {
@@ -28,7 +38,18 @@ export default function Home() {
         supabase.from('players').select('*').order('number'),
         supabase.from('matches').select('*').order('played_at', { ascending: false }),
       ])
-      setPlayers(playerData ?? [])
+      const roster = (playerData ?? [])
+        .filter((player) => rosterNames.has(player.name.trim().toLowerCase()))
+        .map((player) => {
+          const normalizedName = player.name.trim().toLowerCase()
+          if (normalizedName === 'taleb') return { ...player, image: talebPhoto }
+          if (normalizedName === 'aram') return { ...player, position: 'GK', number: 1, image: aramPhoto }
+          if (normalizedName === 'ahmed') return { ...player, name: 'Ahmad', slug: 'ahmad' }
+          return player
+        })
+      const aramExists = roster.some((player) => player.name.trim().toLowerCase() === 'aram')
+      if (!aramExists) roster.push(fallbackPlayers[fallbackPlayers.length - 1])
+      setPlayers(roster.length > 1 ? roster : fallbackPlayers)
       setMatches(matchData ?? [])
     }
     loadClubData()
